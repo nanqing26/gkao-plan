@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+    <title>公考AI时间规划生成器</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:"微软雅黑",sans-serif;}
+        body{background:#f5f9ff;padding:15px;}
+        .wrap{max-width:700px;margin:0 auto;background:#fff;padding:20px;border-radius:12px;}
+        h2{text-align:center;color:#0f52ba;margin-bottom:25px;}
+        .item{margin-bottom:16px;}
+        label{display:block;margin-bottom:6px;font-weight:500;color:#333;}
+        input,select,textarea{width:100%;padding:11px;border:1px solid #dde6f5;border-radius:8px;font-size:14px;outline:none;}
+        textarea{height:90px;resize:none;}
+        .btn{width:100%;padding:14px;background:#0f52ba;color:#fff;border:none;border-radius:8px;font-size:16px;cursor:pointer;}
+        .result{margin-top:20px;padding:15px;border:1px solid #d6e8ff;border-radius:8px;white-space:pre-wrap;line-height:1.8;}
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <h2>公考专属AI时间规划生成器</h2>
+
+    <div class="item">
+        <label>备考身份</label>
+        <select id="identity">
+            <option>全职公考备考</option>
+            <option>在职公考备考</option>
+            <option>国考备考</option>
+            <option>省考备考</option>
+            <option>事业单位备考</option>
+        </select>
+    </div>
+
+    <div class="item">
+        <label>作息偏好</label>
+        <select id="restType">
+            <option>早起型</option>
+            <option>熬夜型</option>
+        </select>
+    </div>
+
+    <div class="item">
+        <label>起床时间</label>
+        <input id="getUp" placeholder="例：06:30">
+    </div>
+
+    <div class="item">
+        <label>睡觉时间</label>
+        <input id="sleep" placeholder="例：23:00">
+    </div>
+
+    <div class="item">
+        <label>每日备考时长</label>
+        <input id="studyHour" placeholder="例：8小时">
+    </div>
+
+    <div class="item">
+        <label>薄弱专项</label>
+        <select id="weakSub">
+            <option>行测言语理解</option>
+            <option>行测判断推理</option>
+            <option>行测资料分析</option>
+            <option>行测数量关系</option>
+            <option>申论写作</option>
+            <option>常识时政</option>
+            <option>无明显短板</option>
+        </select>
+    </div>
+
+    <div class="item">
+        <label>特殊需求 & 固定安排</label>
+        <textarea id="otherReq" placeholder="填写上班、上课、拒绝熬夜、侧重复盘等要求"></textarea>
+    </div>
+
+    <button class="btn" onclick="createPlan()">一键生成备考时间表</button>
+    <div class="result" id="resBox"></div>
+</div>
+
+<script>
+async function createPlan(){
+    const identity = document.getElementById("identity").value;
+    const restType = document.getElementById("restType").value;
+    const getUp = document.getElementById("getUp").value;
+    const sleep = document.getElementById("sleep").value;
+    const studyHour = document.getElementById("studyHour").value;
+    const weakSub = document.getElementById("weakSub").value;
+    const otherReq = document.getElementById("otherReq").value;
+
+    const prompt = `你是资深公考备考规划师，为考生定制一份可长期坚持、高效落地的每日公考备考时间规划表。
+要求：
+1、使用标准Markdown表格按时段排布，时间精确到小时；
+2、覆盖行测刷题、申论训练、错题复盘、常识时政记忆、运动放松、三餐作息；
+3、重点补强薄弱专项，贴合用户作息与每日备考时长；
+4、结尾必须附带：每周公考复盘清单+计划弹性调整方案+自律执行提醒；
+5、内容务实不空洞，适配手机阅读，排版整洁。
+
+考生信息：
+备考身份：${identity}
+作息类型：${restType}
+起床时间：${getUp}
+睡觉时间：${sleep}
+每日备考时长：${studyHour}
+薄弱专项：${weakSub}
+其他需求：${otherReq}`;
+
+    resBox.innerText = "AI生成中，请稍候...";
+    try{
+        const res = await fetch("/api/chat", {
+            method: "POST",
+            headers:{"Content-Type":"application/json"},
+            body: JSON.stringify({prompt})
+        });
+        const json = await res.json();
+        resBox.innerText = json.ans;
+    }catch(err){
+        resBox.innerText = "生成失败，请稍后再试";
+    }
+}
+</script>
+</body>
+</html>
